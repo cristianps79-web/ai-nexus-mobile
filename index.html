@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI NEXUS">
+<meta name="theme-color" content="#070b11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>AI NEXUS Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fd:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;--fb:Inter,system-ui,-apple-system,sans-serif;--bg:#070b11;--panel:#0d1721;--line:#1f3747;--ink:#e6f2f8;--dim:#8ea3b4;--mute:#5f788a;--cyan:#00e5ff;--lime:#d4ff00;--pink:#ff2bd6;--red:#ff4d6d;--amber:#ffb000;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb)}
+body{padding:env(safe-area-inset-top) 0 0;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.mono{font-family:var(--fm)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b1520,#070b11)}
+header img{width:30px;height:30px;border-radius:7px}
+header h1{margin:0;font:800 22px/1 var(--fd);letter-spacing:.5px}header h1 em{font-style:normal;color:var(--lime)}
+header .tag{margin-left:auto;font:500 10px var(--fm);color:var(--dim);border:1px solid var(--line);padding:4px 7px}
+main{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(9,15,22,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mute);font:500 10px var(--fm);letter-spacing:.5px}
+nav button svg{width:22px;height:22px}nav button.on{color:var(--lime)}
+h2{font:800 20px/1.1 var(--fd);letter-spacing:.4px;margin:4px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.muted{color:var(--dim);font-size:13px}.small{font-size:12px}
+textarea,input[type=text],input[type=password],input[type=url],input[type=number],select{width:100%;background:#060d14;border:1px solid #2b4557;border-radius:10px;padding:12px;font-size:16px;color:var(--ink);outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--cyan)}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6px;margin:12px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;background:var(--lime);color:#101500;font-weight:600;font-size:15px}
+.btn.alt{background:#0b1721;color:var(--cyan);border:1px solid #2b4557}.btn.warn{background:#2a0d14;color:var(--red);border:1px solid #5a1d2a}
+.btn:disabled{opacity:.45}.btn.block{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #2b4557;color:var(--dim);font:500 13px var(--fb)}
+.chip.on{background:var(--cyan);border-color:var(--cyan);color:#03141a}.chip:disabled{opacity:.35}
+.ans{border-left:3px solid var(--cyan)}.ans.openai{border-left-color:#10a37f}.ans.anthropic{border-left-color:#d97757}.ans.gemini{border-left-color:#4b8fff}
+.ans-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ans-h b{font:800 17px var(--fd)}.ans-h .meta{margin-left:auto;font:500 10px var(--fm);color:var(--lime);text-align:right}
+.md{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.md h3,.md h4{font:800 17px var(--fd);margin:12px 0 4px;color:var(--cyan)}.md p{margin:0 0 9px}.md ul,.md ol{margin:0 0 9px;padding-left:20px}
+.md code{font:13px var(--fm);background:#060d14;padding:1px 5px;border-radius:4px}.md pre{background:#060d14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font:12px/1.5 var(--fm)}
+.md table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--line);padding:5px 7px}
+.err{color:var(--red);font-size:14px}
+.copy{font:500 11px var(--fm);color:var(--cyan);padding:6px 0}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(1turn)}}
+.hist-i{padding:12px 0;border-bottom:1px solid var(--line)}.hist-i:last-child{border:0}.hist-i>b{display:block;font-weight:500;font-size:15px}.hist-i small{color:var(--mute);font:11px var(--fm)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{background:#08121b;border:1px solid var(--line);border-radius:10px;padding:10px}.kpi small{display:block;font:500 9px var(--fm);color:var(--mute);letter-spacing:.6px}.kpi b{font:800 22px var(--fd);color:var(--cyan)}
+.vm{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.vm:last-child{border:0}.vm>div>b{font-weight:600}.vm small{display:block;color:var(--mute);font:11px var(--fm)}
+.dot{width:10px;height:10px;border-radius:50%;background:#3a4d5c;flex:none}.dot.on{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.vm .btn{min-height:38px;margin-left:auto;padding:0 12px;font-size:13px}
+.lab-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lab-r:last-child{border:0}.lab-r em{margin-left:auto;font:600 11px var(--fm);font-style:normal;color:var(--lime);white-space:nowrap}.lab-r.f em{color:var(--red)}.lab-r small{display:block;color:var(--dim);font-size:12px}
+.log{font:11px/1.6 var(--fm);color:#a9d8c3;background:#060d14;border-radius:8px;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap}
+.pill{display:inline-block;font:500 10px var(--fm);padding:3px 7px;border-radius:999px;border:1px solid currentColor}
+.ok{color:var(--lime)}.bad{color:var(--red)}
+#scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#scan video{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--lime)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#101c28;border:1px solid var(--lime);color:var(--lime);font:500 12px var(--fm);padding:10px 14px;border-radius:10px;z-index:30;display:none;max-width:90vw;text-align:center}
+details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:6px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><h1>AI <em>NEXUS</em></h1><span class="tag" id="tag">MOBILE</span></header>
+
+<main>
+<!-- IA -->
+<section class="view on" id="v-ia">
+  <h2>Consola multi-IA</h2>
+  <textarea id="q" placeholder="Escribe tu consulta… Las IA elegidas reciben la misma pregunta."></textarea>
+  <div class="chips" id="provs"></div>
+  <div class="row"><button class="btn" id="send">Consultar</button></div>
+  <details class="card" style="margin-top:12px"><summary>SIN API (gratis con tu plan)</summary>
+    <p class="muted small">Copia la pregunta y abre la app o la web de tu plan. Pega si no aparece escrita.</p>
+    <div class="row"><button class="btn alt" data-web="chatgpt">Abrir en ChatGPT</button><button class="btn alt" data-web="claude">Abrir en Claude</button></div>
+  </details>
+  <div id="answers"></div>
+</section>
+
+<!-- HISTORIAL -->
+<section class="view" id="v-hist">
+  <h2>Historial</h2>
+  <input type="text" id="hq" placeholder="Buscar en tus consultas…">
+  <div class="kpi" style="margin:12px 0" id="spend"></div>
+  <div class="card" id="hlist"></div>
+</section>
+
+<!-- NOTEBOOK -->
+<section class="view" id="v-nb">
+  <h2>Mi notebook</h2>
+  <div id="nb-unpaired" class="card">
+    <p class="muted">Controla AI NEXUS de tu notebook: estado de las VMs, batería ResguardoRed e informe PDF. Requiere el notebook encendido con AI NEXUS abierto y <b>Tailscale</b> activo en ambos equipos.</p>
+    <button class="btn block" id="pair">Vincular con código QR</button>
+    <details><summary>Ingresar datos a mano</summary>
+      <label class="f">DIRECCIÓN (https://…ts.net)</label><input type="url" id="nb-url" placeholder="https://notebook.tu-red.ts.net" autocomplete="off">
+      <label class="f">TOKEN</label><input type="password" id="nb-tok" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="nb-save">Guardar</button></div>
+    </details>
+  </div>
+  <div id="nb-paired" style="display:none">
+    <div class="card"><div class="row" style="align-items:center"><span id="nb-state" class="pill">…</span><span class="muted small" id="nb-host" style="flex:1"></span><button class="copy" id="nb-refresh">ACTUALIZAR</button></div></div>
+    <div class="card"><b>Máquinas virtuales</b><div id="nb-vms"></div></div>
+    <div class="card">
+      <b>ResguardoRed Lab</b><p class="muted small" id="nb-eng"></p>
+      <button class="btn block" id="nb-batt">Ejecutar batería completa (≈ 3–6 min)</button>
+      <div id="nb-job" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><b>Informe profesional</b><p class="muted small">Genera el PDF del alcance activo en el notebook (también queda guardado allá) y te lo trae para compartir.</p>
+      <button class="btn alt block" id="nb-pdf">Descargar informe PDF</button></div>
+    <div class="card"><b>Historial del notebook</b><input type="text" id="nb-hq" placeholder="Buscar escaneos, análisis, informes…" style="margin-top:8px"><div id="nb-hist"></div></div>
+    <button class="btn warn block" id="nb-unpair">Desvincular este iPhone</button>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section class="view" id="v-set">
+  <h2>Ajustes</h2>
+  <div class="card">
+    <b>API keys</b>
+    <p class="muted small">Se guardan solo en este iPhone, dentro de la app. Las consultas van directo de tu celular a cada proveedor.</p>
+    <label class="f">OPENAI (CHATGPT)</label><input type="password" id="k-openai" autocomplete="off" placeholder="sk-…">
+    <label class="f">ANTHROPIC (CLAUDE)</label><input type="password" id="k-anthropic" autocomplete="off" placeholder="sk-ant-…">
+    <label class="f">GOOGLE (GEMINI)</label><input type="password" id="k-gemini" autocomplete="off" placeholder="AIza…">
+  </div>
+  <div class="card">
+    <b>Modelos</b>
+    <label class="f">CHATGPT</label><input type="text" id="m-openai">
+    <label class="f">CLAUDE</label><input type="text" id="m-anthropic">
+    <label class="f">GEMINI</label><input type="text" id="m-gemini">
+    <p class="muted small" style="margin-top:8px">Consejo: claude-haiku-5-5 cuesta unas 10 veces menos que claude-haiku-4-5.</p>
+  </div>
+  <div class="card">
+    <b>Precios (USD por 1 millón de tokens, entrada / salida)</b>
+    <div id="prices"></div>
+    <label class="f">DÓLAR (CLP POR 1 USD)</label><input type="number" id="usdclp" inputmode="decimal">
+  </div>
+  <div class="row"><button class="btn block" id="save-set">Guardar ajustes</button></div>
+  <div class="card" style="margin-top:12px"><b>Borrar datos</b><p class="muted small">Elimina claves, historial y vinculación de este iPhone.</p><button class="btn warn block" id="wipe">Borrar todo</button></div>
+  <p class="muted small" style="text-align:center">AI NEXUS Mobile 1.0 · Cristian Pereira Salas</p>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-v="ia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>IA</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>HISTORIAL</button>
+  <button data-v="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>NOTEBOOK</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>AJUSTES</button>
+</nav>
+
+<div id="scan"><video id="vid" playsinline muted></video><p class="muted" style="text-align:center">Apunta al código QR de<br><b>AI NEXUS → API Configuration → Acceso remoto</b></p><button class="btn alt" id="scan-close">Cancelar</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("nx." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("nx." + k, JSON.stringify(v)); } catch { toast("No se pudo guardar en este iPhone"); } },
+  del(k) { try { localStorage.removeItem("nx." + k); } catch {} }
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2600); }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copiado"); } catch { toast("No se pudo copiar"); } }
+
+// ---------- Markdown simple (texto escapado; solo negritas, títulos, listas, código y tablas) ----------
+function md(src) {
+  const lines = String(src || "").replace(/\\$/gm, "").split(/\r?\n/);
+  let html = "", list = null, code = false, buf = [], table = [];
+  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*([^*\s][^*]*)\*(?=\W|$)/g, "$1<i>$2</i>");
+  const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+  const flushTable = () => { if (table.length) { html += "<table>" + table.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => "<tr>" + r.replace(/^\s*\||\|\s*$/g, "").split("|").map(c => `<td>${inline(c.trim())}</td>`).join("") + "</tr>").join("") + "</table>"; table = []; } };
+  for (const l of lines) {
+    if (/^```/.test(l)) { if (code) { html += `<pre>${esc(buf.join("\n"))}</pre>`; buf = []; } else { flushList(); flushTable(); } code = !code; continue; }
+    if (code) { buf.push(l); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) { flushList(); table.push(l); continue; } else flushTable();
+    let m;
+    if ((m = l.match(/^#{1,6}\s+(.*)/))) { flushList(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { flushList(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { flushList(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if (!l.trim()) flushList();
+    else { flushList(); html += `<p>${inline(l)}</p>`; }
+  }
+  if (code) html += `<pre>${esc(buf.join("\n"))}</pre>`;
+  flushList(); flushTable();
+  return html;
+}
+
+// ---------- Configuración ----------
+const PROV = { openai: { name: "ChatGPT", def: "gpt-6-luna" }, anthropic: { name: "Claude", def: "claude-haiku-5-5" }, gemini: { name: "Gemini", def: "gemini-3.5-flash-lite" } };
+const DEF_PRICES = { "gpt-6-luna": [0.10, 0.50], "claude-haiku-5-5": [0.10, 0.50], "claude-haiku-4-5": [1, 5], "gemini-3.5-flash-lite": [0.30, 2.50] };
+const keys = () => store.get("keys", {});
+const models = () => ({ openai: PROV.openai.def, anthropic: PROV.anthropic.def, gemini: PROV.gemini.def, ...store.get("models", {}) });
+const prices = () => ({ ...DEF_PRICES, ...store.get("prices", {}) });
+const usdclp = () => Number(store.get("usdclp", 1000)) || 1000;
+function priceFor(model) { const p = prices(); if (p[model]) return p[model]; const k = Object.keys(p).sort((a, b) => b.length - a.length).find(x => model.startsWith(x)); return k ? p[k] : null; }
+const costOf = (model, u) => { const p = priceFor(model); return p && u ? (u.input * p[0] + u.output * p[1]) / 1e6 : null; };
+const usd = v => v === null || v === undefined ? "sin precio" : v < 0.01 ? `US$ ${v.toFixed(4)}` : `US$ ${v.toFixed(2)}`;
+
+// ---------- Navegación ----------
+function show(v) { $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v)); if (v === "hist") renderHist(); if (v === "nb") nbInit(); if (v === "set") fillSettings(); window.scrollTo(0, 0); }
+$$("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.v)));
+
+// ---------- Consola IA ----------
+let sel = store.get("sel", ["openai", "anthropic", "gemini"]);
+function renderProvs() {
+  const k = keys();
+  $("#provs").innerHTML = Object.entries(PROV).map(([id, p]) => `<button class="chip ${sel.includes(id) && k[id] ? "on" : ""}" data-id="${id}" ${k[id] ? "" : "disabled"}>${p.name}${k[id] ? "" : " · sin key"}</button>`).join("");
+  $$("#provs .chip").forEach(c => c.addEventListener("click", () => { const id = c.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; store.set("sel", sel); renderProvs(); }));
+}
+async function callAI(id, model, key, prompt) {
+  const t = AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined;
+  let res, data, text = "", usage = { input: 0, output: 0 };
+  if (id === "openai") {
+    const body = { model, messages: [{ role: "user", content: prompt }] };
+    if (model.startsWith("gpt-6-luna")) body.reasoning_effort = "none"; else body.temperature = 0.7;
+    res = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", signal: t, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    data = await res.json().catch(() => ({}));
+    text = data.choices?.[0]?.message?.content || ""; usage = { input: data.usage?.prompt_tokens || 0, output: data.usage?.completion_tokens || 0 };
+  } else if (id === "anthropic") {
+    res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: t, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" }, body: JSON.stringify({ model, max_tokens: 2048, messages: [{ role: "user", content: prompt }] }) });
+    data = await res.json().catch(() => ({}));
+    text = (data.content || []).filter(x => x.type === "text").map(x => x.text).join("\n"); usage = { input: data.usage?.input_tokens || 0, output: data.usage?.output_tokens || 0 };
+  } else {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", signal: t, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 2048 } }) });
+    data = await res.json().catch(() => ({}));
+    text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || ""; usage = { input: data.usageMetadata?.promptTokenCount || 0, output: (data.usageMetadata?.candidatesTokenCount || 0) + (data.usageMetadata?.thoughtsTokenCount || 0) };
+  }
+  if (!res.ok) throw new Error(data?.error?.message || data?.message || `HTTP ${res.status}`);
+  if (!text) throw new Error("El proveedor no devolvió texto.");
+  return { text, usage };
+}
+function answerCard(id, model, state) {
+  const p = PROV[id];
+  if (state.loading) return `<div class="card ans ${id}"><div class="ans-h"><b>${p.name}</b><span class="meta"><span class="spin"></span></span></div><p class="muted small">${esc(model)}</p></div>`;
+  if (state.error) return `<div class="card ans ${id}"><div class="ans-h"><b>${p.name}</b><span class="meta">${esc(model)}</span></div><p class="err">${esc(state.error)}</p></div>`;
+  const c = costOf(model, state.usage);
+  return `<div class="card ans ${id}"><div class="ans-h"><b>${p.name}</b><span class="meta">${esc(model)}<br>${state.usage.input + state.usage.output} tok · ${usd(c)} · ${(state.ms / 1000).toFixed(1)} s</span></div><div class="md">${md(state.text)}</div><button class="copy" data-copy="${id}">COPIAR RESPUESTA</button></div>`;
+}
+let last = {};
+async function send() {
+  const prompt = $("#q").value.trim(), k = keys(), m = models();
+  const ids = sel.filter(id => k[id]);
+  if (!prompt) return toast("Escribe una consulta");
+  if (!ids.length) return toast("Agrega al menos una API key en Ajustes, o usa SIN API");
+  $("#send").disabled = true; $("#send").innerHTML = '<span class="spin"></span> Consultando';
+  last = Object.fromEntries(ids.map(id => [id, { loading: true }]));
+  const paint = () => { $("#answers").innerHTML = ids.map(id => answerCard(id, m[id], last[id])).join(""); $$("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(last[b.dataset.copy].text))); };
+  paint();
+  await Promise.all(ids.map(async id => {
+    const t0 = Date.now();
+    try { const r = await callAI(id, m[id], k[id], prompt); last[id] = { ...r, ms: Date.now() - t0 }; }
+    catch (e) { last[id] = { error: e.name === "TimeoutError" ? "Tiempo agotado (120 s)." : e.message }; }
+    paint();
+  }));
+  const ok = ids.filter(id => last[id].text);
+  if (ok.length) {
+    const h = store.get("hist", []);
+    h.unshift({ ts: new Date().toISOString(), q: prompt, a: ok.map(id => ({ id, model: m[id], text: last[id].text, usage: last[id].usage, cost: costOf(m[id], last[id].usage) })) });
+    store.set("hist", h.slice(0, 200));
+  }
+  $("#send").disabled = false; $("#send").textContent = "Consultar";
+}
+$("#send").addEventListener("click", send);
+$$("[data-web]").forEach(b => b.addEventListener("click", async () => {
+  const q = $("#q").value.trim(); if (!q) return toast("Escribe una consulta");
+  try { await navigator.clipboard.writeText(q); } catch {}
+  const url = b.dataset.web === "chatgpt" ? `https://chatgpt.com/?q=${encodeURIComponent(q)}` : `https://claude.ai/new?q=${encodeURIComponent(q)}`;
+  const h = store.get("hist", []); h.unshift({ ts: new Date().toISOString(), q, a: [], web: b.dataset.web }); store.set("hist", h.slice(0, 200));
+  location.href = url;
+}));
+
+// ---------- Historial local ----------
+function renderHist() {
+  const all = store.get("hist", []), q = $("#hq").value.trim().toLowerCase();
+  const month = new Date().toISOString().slice(0, 7);
+  const mine = all.filter(e => e.ts.slice(0, 7) === month);
+  const spent = mine.reduce((s, e) => s + e.a.reduce((x, a) => x + (a.cost || 0), 0), 0);
+  $("#spend").innerHTML = `<div><small>GASTO DEL MES</small><b>${usd(spent).replace("US$ ", "$")}</b></div><div><small>EN PESOS</small><b>$${Math.round(spent * usdclp()).toLocaleString("es-CL")}</b></div><div><small>CONSULTAS</small><b>${mine.length}</b></div>`;
+  const list = all.filter(e => !q || (e.q + " " + e.a.map(a => a.text).join(" ")).toLowerCase().includes(q));
+  $("#hlist").innerHTML = list.length ? list.slice(0, 100).map((e, i) => `<div class="hist-i"><b>${esc(e.q.slice(0, 140))}</b><small>${new Date(e.ts).toLocaleString("es-CL")} · ${e.web ? "SIN API (" + e.web + ")" : e.a.map(a => PROV[a.id].name).join(", ")}</small>
+    ${e.a.length ? `<details><summary>Ver respuestas</summary>${e.a.map(a => `<p class="small" style="color:var(--cyan);margin:8px 0 4px">${PROV[a.id].name} · ${esc(a.model)}</p><div class="md">${md(a.text)}</div>`).join("")}</details>` : ""}
+    <div class="row"><button class="copy" data-reuse="${all.indexOf(e)}">USAR DE NUEVO</button><button class="copy" data-del="${all.indexOf(e)}" style="color:var(--red)">BORRAR</button></div></div>`).join("") : `<p class="muted">${q ? "Sin resultados." : "Aún no hay consultas guardadas."}</p>`;
+  $$("[data-reuse]").forEach(b => b.addEventListener("click", () => { $("#q").value = all[b.dataset.reuse].q; show("ia"); }));
+  $$("[data-del]").forEach(b => b.addEventListener("click", () => { all.splice(Number(b.dataset.del), 1); store.set("hist", all); renderHist(); }));
+}
+$("#hq").addEventListener("input", renderHist);
+
+// ---------- Ajustes ----------
+function fillSettings() {
+  const k = keys(), m = models(), p = prices();
+  for (const id of Object.keys(PROV)) { $("#k-" + id).value = k[id] || ""; $("#m-" + id).value = m[id]; }
+  const ms = [...new Set([...Object.values(m), ...Object.keys(DEF_PRICES)])];
+  $("#prices").innerHTML = ms.map(x => { const pr = priceFor(x) || ["", ""]; return `<label class="f">${esc(x)}</label><div class="row"><input type="number" inputmode="decimal" step="0.01" data-pm="${esc(x)}" data-i="0" value="${pr[0]}"><input type="number" inputmode="decimal" step="0.01" data-pm="${esc(x)}" data-i="1" value="${pr[1]}"></div>`; }).join("");
+  $("#usdclp").value = usdclp();
+}
+$("#save-set").addEventListener("click", () => {
+  const k = {}, m = {};
+  for (const id of Object.keys(PROV)) { const v = $("#k-" + id).value.trim(); if (v) k[id] = v; m[id] = $("#m-" + id).value.trim() || PROV[id].def; }
+  const p = {}; $$("[data-pm]").forEach(i => { p[i.dataset.pm] = p[i.dataset.pm] || [0, 0]; p[i.dataset.pm][Number(i.dataset.i)] = Number(i.value) || 0; });
+  store.set("keys", k); store.set("models", m); store.set("prices", p); store.set("usdclp", Number($("#usdclp").value) || 1000);
+  renderProvs(); toast("Ajustes guardados");
+});
+$("#wipe").addEventListener("click", () => { if (!confirm("¿Borrar claves, historial y vinculación de este iPhone?")) return; ["keys", "models", "prices", "usdclp", "hist", "sel", "nb"].forEach(store.del); renderProvs(); fillSettings(); toast("Datos borrados"); });
+
+// ---------- Mi notebook ----------
+const nb = () => store.get("nb", null);
+async function api(path, opts = {}) {
+  const c = nb(); if (!c) throw new Error("No vinculado");
+  const res = await fetch(c.u.replace(/\/$/, "") + path, { ...opts, headers: { Authorization: `Bearer ${c.t}`, ...(opts.headers || {}) }, signal: AbortSignal.timeout ? AbortSignal.timeout(opts.timeout || 20000) : undefined });
+  if (res.status === 401) throw new Error("Token inválido: vuelve a vincular con el QR.");
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || `HTTP ${res.status}`); }
+  return res;
+}
+const nbFail = e => e.name === "TimeoutError" || e instanceof TypeError ? "No hay conexión con el notebook. Revisa que esté encendido, con AI NEXUS abierto y Tailscale activo en ambos equipos." : e.message;
+let poll = null;
+function nbInit() {
+  const c = nb();
+  $("#nb-unpaired").style.display = c ? "none" : "block";
+  $("#nb-paired").style.display = c ? "block" : "none";
+  if (c) { $("#nb-host").textContent = c.u.replace(/^https?:\/\//, ""); nbStatus(); nbHist(); }
+}
+async function nbStatus() {
+  $("#nb-state").className = "pill"; $("#nb-state").textContent = "CONECTANDO…";
+  try {
+    const s = await (await api("/api/status")).json();
+    $("#nb-state").className = "pill ok"; $("#nb-state").textContent = "EN LÍNEA"; $("#tag").textContent = "NOTEBOOK ●";
+    $("#nb-vms").innerHTML = s.nodes.map(n => `<div class="vm"><span class="dot ${n.running ? "on" : ""}"></span><div><b>${esc(n.label)}</b><small>${n.running ? "Encendida" : "Apagada"}${n.detail ? " · " + esc(n.detail) : ""}</small></div><button class="btn ${n.running ? "warn" : "alt"}" data-vm="${n.id}" data-act="${n.running ? "stop" : "start"}">${n.running ? "Apagar" : "Encender"}</button></div>`).join("");
+    $$("[data-vm]").forEach(b => b.addEventListener("click", () => vmAct(b.dataset.vm, b.dataset.act, b)));
+    $("#nb-eng").textContent = s.engagement ? `Alcance activo: ${s.engagement.client}${s.engagement.lab ? ` · último lab ${new Date(s.engagement.lab.at).toLocaleString("es-CL")} (${s.engagement.lab.rows.filter(r => r.pass).length}/${s.engagement.lab.rows.length} cumplen)` : ""}` : "Sin alcance activo en AI NEXUS.";
+    renderJob(s.job);
+    if (s.job && s.job.state === "running") startPoll();
+  } catch (e) { $("#nb-state").className = "pill bad"; $("#nb-state").textContent = "SIN CONEXIÓN"; $("#tag").textContent = "MOBILE"; $("#nb-vms").innerHTML = `<p class="err">${esc(nbFail(e))}</p>`; }
+}
+async function vmAct(id, act, b) {
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  try { const r = await (await api(`/api/vm/${id}/${act}`, { method: "POST" })).json(); renderJob(r.job); startPoll(); }
+  catch (e) { toast(nbFail(e)); b.disabled = false; }
+}
+function renderJob(j) {
+  if (!j) { $("#nb-job").innerHTML = ""; return; }
+  const head = j.state === "running" ? `<span class="spin"></span> ${esc(j.step)}` : j.state === "done" ? `<span class="ok">✓ ${esc(j.title)} completado</span>` : `<span class="bad">✕ ${esc(j.error || "Error")}</span>`;
+  const rows = (j.rows || []).map(r => `<div class="lab-r ${r.pass ? "" : "f"}"><div>${esc(r.k)}<small>${esc(r.v)}</small></div><em>${r.pass ? "CUMPLE" : "NO CUMPLE"}</em></div>`).join("");
+  const pass = (j.rows || []).filter(r => r.pass).length;
+  $("#nb-job").innerHTML = `<p class="small" style="margin:0 0 8px">${head}</p>${rows ? `<div class="kpi" style="grid-template-columns:1fr;margin-bottom:8px"><div><small>INDICADORES</small><b>${pass}/${j.rows.length} CUMPLEN</b></div></div>${rows}` : ""}<details><summary>Registro</summary><div class="log">${esc((j.log || []).join("\n"))}</div></details>`;
+  $("#nb-batt").disabled = j.state === "running";
+}
+function startPoll() {
+  clearInterval(poll);
+  poll = setInterval(async () => {
+    try { const { job } = await (await api("/api/job")).json(); renderJob(job); if (!job || job.state !== "running") { clearInterval(poll); nbStatus(); if (job?.state === "done") toast(`${job.title}: completado`); } }
+    catch { /* reintenta */ }
+  }, 2500);
+}
+$("#nb-batt").addEventListener("click", async () => {
+  if (!confirm("¿Ejecutar la batería completa de ResguardoRed en el notebook? Usa solo datos de prueba.")) return;
+  try { const r = await (await api("/api/lab/battery", { method: "POST" })).json(); renderJob(r.job); startPoll(); } catch (e) { toast(nbFail(e)); }
+});
+$("#nb-pdf").addEventListener("click", async () => {
+  const b = $("#nb-pdf"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Generando PDF…';
+  try {
+    const res = await api("/api/report.pdf", { timeout: 120000 });
+    const name = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || "Informe_AI_NEXUS.pdf";
+    const blob = await res.blob();
+    const file = new File([blob], name, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: name });
+    else { const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    toast("Informe listo");
+  } catch (e) { if (e.name !== "AbortError") toast(nbFail(e)); }
+  b.disabled = false; b.textContent = "Descargar informe PDF";
+});
+let hT;
+async function nbHist() {
+  try {
+    const { items } = await (await api(`/api/history?q=${encodeURIComponent($("#nb-hq").value.trim())}`)).json();
+    $("#nb-hist").innerHTML = items.length ? items.slice(0, 30).map(e => `<div class="hist-i"><b>${esc(e.title)}</b><small>${new Date(e.ts).toLocaleString("es-CL")} · ${esc(e.type.toUpperCase())}</small><details><summary>Ver</summary><div class="md">${md(e.text)}</div></details></div>`).join("") : `<p class="muted small">Sin resultados.</p>`;
+  } catch { $("#nb-hist").innerHTML = ""; }
+}
+$("#nb-hq").addEventListener("input", () => { clearTimeout(hT); hT = setTimeout(nbHist, 400); });
+$("#nb-refresh").addEventListener("click", nbStatus);
+$("#nb-unpair").addEventListener("click", () => { if (confirm("¿Desvincular este iPhone del notebook?")) { store.del("nb"); clearInterval(poll); $("#tag").textContent = "MOBILE"; nbInit(); } });
+function savePair(u, t) {
+  u = String(u || "").trim(); t = String(t || "").trim();
+  if (!/^https:\/\/[\w.-]+(:\d+)?\/?$/.test(u)) return toast("La dirección debe empezar con https://");
+  if (t.length < 32) return toast("Token incompleto");
+  store.set("nb", { u: u.replace(/\/$/, ""), t }); toast("iPhone vinculado"); nbInit();
+}
+$("#nb-save").addEventListener("click", () => savePair($("#nb-url").value, $("#nb-tok").value));
+
+// Escaneo del QR con la cámara (jsQR, Apache-2.0, incluido en la app).
+let stream = null, raf = 0;
+function loadJsQR() { return window.jsQR ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "jsQR.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+function stopScan() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $("#scan").style.display = "none"; }
+$("#scan-close").addEventListener("click", stopScan);
+$("#pair").addEventListener("click", async () => {
+  try {
+    await loadJsQR();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+  } catch { return toast("Sin acceso a la cámara: usa 'Ingresar datos a mano'"); }
+  const v = $("#vid"); v.srcObject = stream; await v.play(); $("#scan").style.display = "flex";
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  const tick = () => {
+    if (v.readyState === v.HAVE_ENOUGH_DATA) {
+      cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0);
+      const code = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" });
+      if (code) {
+        try { const d = JSON.parse(code.data); if (d.app === "ainexus" && d.u && d.t) { stopScan(); return savePair(d.u, d.t); } } catch {}
+        toast("Ese código no es de AI NEXUS");
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+});
+
+renderProvs();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
