@@ -1,7 +1,7 @@
 // AI NEXUS Mobile: guarda la app para que abra rápido y sin señal.
 // Solo se guardan los archivos de la app; las consultas a las IA y al notebook nunca se guardan.
-const CACHE = "ainexus-mobile-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./jsQR.js"];
+const CACHE = "ainexus-mobile-v6";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

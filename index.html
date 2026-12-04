@@ -69,6 +69,13 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .rep .ico{width:42px;height:52px;flex:none;border-radius:6px;background:linear-gradient(160deg,#0f2433,#070b11);border:1px solid #2b4557;display:grid;place-items:center;font:600 10px var(--fm);color:var(--lime)}
 .rep .info{flex:1}.rep .info b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}.rep .info small{color:var(--mute);font:11px var(--fm)}
 .rep .acts{display:flex;gap:10px;margin-top:6px}.rep .acts button{font:500 11px var(--fm);color:var(--cyan);padding:4px 0}.rep .acts button.del{color:var(--red)}
+#pv{position:fixed;inset:0;z-index:60;background:#0b1118;display:flex;flex-direction:column}#pv[hidden]{display:none}
+.pv-bar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#070b11;border-bottom:1px solid var(--line)}
+.pv-bar b{flex:1;font:600 13px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-bar button{font:600 12px var(--fm);color:var(--cyan);padding:6px 2px}#pv-out,#pv-in{font-size:18px;width:28px}
+.pv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px calc(env(safe-area-inset-bottom) + 20px)}
+.pv-body canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 2px 12px #0008}
+.pv-msg{color:var(--mute);text-align:center;font:12px var(--fm);padding:20px}
 .ok{color:var(--lime)}.bad{color:var(--red)}
 #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #scan video{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--lime)}
@@ -188,6 +195,10 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
 
 <div id="scan"><video id="vid" playsinline muted></video><p class="muted" style="text-align:center">Apunta al código QR de<br><b>AI NEXUS → API Configuration → Acceso remoto</b></p><button class="btn alt" id="scan-close">Cancelar</button></div>
 <div class="toast" id="toast"></div>
+<div id="pv" hidden>
+  <div class="pv-bar"><button id="pv-close">‹ VOLVER</button><b id="pv-title"></b><button id="pv-out">−</button><button id="pv-in">+</button><button id="pv-share">COMPARTIR</button></div>
+  <div class="pv-body" id="pv-body"></div>
+</div>
 
 <script>
 {
@@ -463,17 +474,53 @@ async function renderReps() {
   $$("[data-share]").forEach(b => b.addEventListener("click", () => shareRep(b.dataset.share)));
   $$("[data-rdel]").forEach(b => b.addEventListener("click", async () => { if (!confirm("¿Borrar este informe de la app? (No se borra del notebook)")) return; await idb.del(b.dataset.rdel); renderReps(); }));
 }
+// Visor propio: en la app instalada iOS no abre PDF en ventanas nuevas, así que se dibuja aquí (pdf.js, Apache-2.0, incluido en la app).
+const pv = { doc: null, id: null, zoom: 1, run: 0 };
+let pdfjsLib = null;
+async function loadPdfjs() {
+  if (!pdfjsLib) { pdfjsLib = await import("./pdfjs/pdf.min.mjs"); pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs/pdf.worker.min.mjs", location.href).href; }
+  return pdfjsLib;
+}
+async function drawPdf() {
+  const run = ++pv.run, body = $("#pv-body"), doc = pv.doc;
+  body.innerHTML = "";
+  const cssW = Math.min(body.clientWidth - 16, 820) * pv.zoom, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i); if (run !== pv.run) return;
+    const base = page.getViewport({ scale: 1 }), scale = cssW / base.width;
+    const px = Math.min(dpr, 2400 / cssW), vp = page.getViewport({ scale: scale * px });
+    const cv = document.createElement("canvas");
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    cv.style.width = `${Math.floor(cssW)}px`; cv.style.height = `${Math.floor(vp.height / px)}px`;
+    body.appendChild(cv);
+    await page.render({ canvas: cv, canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+    page.cleanup();
+  }
+}
 async function openRep(id) {
   const r = await idb.get(id); if (!r) return;
-  const u = URL.createObjectURL(new Blob([r.blob], { type: "application/pdf" }));
-  const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 120000);
+  $("#pv-title").textContent = r.client || r.name.replace(/\.pdf$/i, "").replace(/_/g, " ");
+  $("#pv-body").innerHTML = `<p class="pv-msg">Abriendo informe…</p>`;
+  $("#pv").hidden = false; pv.id = id; pv.zoom = 1;
+  try {
+    const lib = await loadPdfjs();
+    pv.task = lib.getDocument({ data: new Uint8Array(await r.blob.arrayBuffer()) });
+    pv.doc = await pv.task.promise;
+    await drawPdf();
+  } catch (e) {
+    $("#pv-body").innerHTML = `<p class="pv-msg">No se pudo mostrar el PDF aquí. Usa COMPARTIR → "Guardar en Archivos" o "Abrir en Libros" para verlo.</p>`;
+  }
 }
-async function shareRep(id) {
+function closePv() { pv.run++; $("#pv").hidden = true; $("#pv-body").innerHTML = ""; if (pv.task) { try { pv.task.destroy(); } catch {} } pv.task = pv.doc = null; }
+$("#pv-close").addEventListener("click", closePv);
+$("#pv-share").addEventListener("click", () => pv.id && shareRep(pv.id, true));
+$("#pv-in").addEventListener("click", () => { if (pv.doc && pv.zoom < 2.5) { pv.zoom = Math.min(2.5, pv.zoom + .5); drawPdf(); } });
+$("#pv-out").addEventListener("click", () => { if (pv.doc && pv.zoom > 1) { pv.zoom = Math.max(1, pv.zoom - .5); drawPdf(); } });
+async function shareRep(id, fromViewer) {
   const r = await idb.get(id); if (!r) return;
   const file = new File([r.blob], r.name, { type: "application/pdf" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: r.name }); } catch {} }
-  else openRep(id);
+  else if (!fromViewer) openRep(id); else toast("Este iPhone no permite compartir archivos desde la app");
 }
 $("#rep-q").addEventListener("input", renderReps);
 $("#rep-add").addEventListener("change", async e => {
