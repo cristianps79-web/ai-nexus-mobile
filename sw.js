@@ -1,6 +1,6 @@
 // AI NEXUS Mobile: guarda la app para que abra rápido y sin señal.
 // Solo se guardan los archivos de la app; las consultas a las IA y al notebook nunca se guardan.
-const CACHE = "ainexus-mobile-v2";
+const CACHE = "ainexus-mobile-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./jsQR.js"];
 
 self.addEventListener("install", e => {
@@ -12,8 +12,9 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return; // APIs y notebook: directo a la red
-  // Primero la red (para recibir actualizaciones); si no hay señal, la copia guardada.
-  e.respondWith(fetch(e.request).then(res => {
+  // Primero la red, revalidando con GitHub (no-cache) para recibir actualizaciones al tiro;
+  // si no hay señal, la copia guardada.
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
     return res;
