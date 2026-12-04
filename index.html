@@ -61,6 +61,10 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .lab-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lab-r:last-child{border:0}.lab-r em{margin-left:auto;font:600 11px var(--fm);font-style:normal;color:var(--lime);white-space:nowrap}.lab-r.f em{color:var(--red)}.lab-r small{display:block;color:var(--dim);font-size:12px}
 .log{font:11px/1.6 var(--fm);color:#a9d8c3;background:#060d14;border-radius:8px;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap}
 .pill{display:inline-block;font:500 10px var(--fm);padding:3px 7px;border-radius:999px;border:1px solid currentColor}
+.seg{display:flex;background:#060d14;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}.seg button{flex:1;min-height:38px;border-radius:9px;color:var(--dim);font-weight:600;font-size:14px}.seg button.on{background:var(--cyan);color:#03141a}
+.row.three>.btn{padding:0 8px;font-size:14px}
+.round-t{font:800 15px var(--fd);letter-spacing:.6px;color:var(--lime);margin:18px 0 8px}
+.verdict{border:1px solid var(--lime);box-shadow:0 0 24px rgba(212,255,0,.08)}
 .ok{color:var(--lime)}.bad{color:var(--red)}
 #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #scan video{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--lime)}
@@ -75,14 +79,23 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
 <main>
 <!-- IA -->
 <section class="view on" id="v-ia">
-  <h2>Consola multi-IA</h2>
+  <div class="seg" id="mode"><button class="on" data-m="ask">Consulta</button><button data-m="debate">Debate</button></div>
+  <h2 id="ia-title">Consola multi-IA</h2>
   <textarea id="q" enterkeyhint="done" placeholder="Escribe tu consulta…"></textarea>
   <div class="chips" id="provs"></div>
   <div class="row" id="api-row"><button class="btn" id="send">Consultar</button></div>
+  <div class="card" id="deb-opts" style="display:none">
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:1"><label class="f" style="margin-top:0">RONDAS</label><select id="deb-rounds"><option value="1">1 ronda</option><option value="2" selected>2 rondas</option><option value="3">3 rondas</option></select></div>
+      <div style="flex:1"><label class="f" style="margin-top:0">MODERADOR</label><select id="deb-judge"></select></div>
+    </div>
+    <p class="muted small" id="deb-note" style="margin:10px 0 0"></p>
+    <button class="btn block" id="deb-go" style="margin-top:10px">Iniciar debate</button>
+  </div>
   <div class="card" id="noapi" style="margin-top:12px">
     <b id="noapi-t">Preguntar con tu plan (sin costo)</b>
-    <p class="muted small">Abre ChatGPT o Claude con tu pregunta ya escrita. Si no aparece, mantén presionado el cuadro y toca Pegar.</p>
-    <div class="row"><button class="btn" data-web="chatgpt">ChatGPT ↗</button><button class="btn" data-web="claude">Claude ↗</button></div>
+    <p class="muted small">Abre tu IA con la pregunta lista. ChatGPT y Claude la reciben escrita; en Gemini mantén presionado el cuadro y toca <b>Pegar</b> (ya va copiada).</p>
+    <div class="row three"><button class="btn" data-web="chatgpt">ChatGPT ↗</button><button class="btn" data-web="claude">Claude ↗</button><button class="btn" data-web="gemini">Gemini ↗</button></div>
   </div>
   <div id="answers"></div>
 </section>
@@ -216,28 +229,39 @@ function renderProvs() {
   const k = keys();
   // Sin API keys: los botones del plan pasan a ser la acción principal.
   const hasKeys = Object.keys(PROV).some(id => k[id]);
-  $("#provs").style.display = hasKeys ? "flex" : "none";
-  $("#api-row").style.display = hasKeys ? "flex" : "none";
+  const ready = Object.keys(PROV).filter(id => k[id]);
+  const deb = mode === "debate";
+  $("#provs").style.display = hasKeys && !deb ? "flex" : "none";
+  $("#api-row").style.display = hasKeys && !deb ? "flex" : "none";
+  $("#deb-opts").style.display = deb ? "block" : "none";
+  $("#noapi").style.display = deb ? "none" : "block";
+  if (deb) {
+    const prevJ = $("#deb-judge").value;
+    $("#deb-judge").innerHTML = (ready.length ? ready : Object.keys(PROV)).map(id => `<option value="${id}">${PROV[id].name}</option>`).join("");
+    $("#deb-judge").value = ready.includes(prevJ) ? prevJ : (ready.includes("anthropic") ? "anthropic" : ready[0] || "anthropic");
+    $("#deb-note").innerHTML = ready.length >= 2 ? `Debaten: <b>${ready.map(id => PROV[id].name).join(", ")}</b>. Cada IA responde, lee a las otras y corrige; al final el moderador integra la mejor respuesta.` : `<span class="err">El debate necesita al menos 2 API keys.</span> Agrégalas en <b>Ajustes</b>. (Usa los modelos baratos: un debate cuesta centavos de dólar.)`;
+    $("#deb-go").disabled = ready.length < 2;
+  }
   $("#noapi-t").textContent = hasKeys ? "O pregúntale a tu plan (sin costo)" : "Preguntar con tu plan (sin costo)";
   $$("#noapi .btn").forEach(b => b.classList.toggle("alt", hasKeys));
   $("#provs").innerHTML = Object.entries(PROV).map(([id, p]) => `<button class="chip ${sel.includes(id) && k[id] ? "on" : ""}" data-id="${id}" ${k[id] ? "" : "disabled"}>${p.name}${k[id] ? "" : " · sin key"}</button>`).join("");
   $$("#provs .chip").forEach(c => c.addEventListener("click", () => { const id = c.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; store.set("sel", sel); renderProvs(); }));
 }
-async function callAI(id, model, key, prompt) {
+async function callAI(id, model, key, prompt, system = "", maxTokens = 2048) {
   const t = AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined;
   let res, data, text = "", usage = { input: 0, output: 0 };
   if (id === "openai") {
-    const body = { model, messages: [{ role: "user", content: prompt }] };
+    const body = { model, messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content: prompt }] };
     if (model.startsWith("gpt-6-luna")) body.reasoning_effort = "none"; else body.temperature = 0.7;
     res = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", signal: t, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     data = await res.json().catch(() => ({}));
     text = data.choices?.[0]?.message?.content || ""; usage = { input: data.usage?.prompt_tokens || 0, output: data.usage?.completion_tokens || 0 };
   } else if (id === "anthropic") {
-    res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: t, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" }, body: JSON.stringify({ model, max_tokens: 2048, messages: [{ role: "user", content: prompt }] }) });
+    res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: t, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" }, body: JSON.stringify({ model, max_tokens: maxTokens, ...(system ? { system } : {}), messages: [{ role: "user", content: prompt }] }) });
     data = await res.json().catch(() => ({}));
     text = (data.content || []).filter(x => x.type === "text").map(x => x.text).join("\n"); usage = { input: data.usage?.input_tokens || 0, output: data.usage?.output_tokens || 0 };
   } else {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", signal: t, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 2048 } }) });
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", signal: t, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens } }) });
     data = await res.json().catch(() => ({}));
     text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || ""; usage = { input: data.usageMetadata?.promptTokenCount || 0, output: (data.usageMetadata?.candidatesTokenCount || 0) + (data.usageMetadata?.thoughtsTokenCount || 0) };
   }
@@ -280,10 +304,77 @@ $("#send").addEventListener("click", send);
 $$("[data-web]").forEach(b => b.addEventListener("click", async () => {
   const q = $("#q").value.trim(); if (!q) return toast("Escribe una consulta");
   try { await navigator.clipboard.writeText(q); } catch {}
-  const url = b.dataset.web === "chatgpt" ? `https://chatgpt.com/?q=${encodeURIComponent(q)}` : `https://claude.ai/new?q=${encodeURIComponent(q)}`;
+  const url = { chatgpt: `https://chatgpt.com/?q=${encodeURIComponent(q)}`, claude: `https://claude.ai/new?q=${encodeURIComponent(q)}`, gemini: "https://gemini.google.com/app" }[b.dataset.web];
+  if (b.dataset.web === "gemini") toast("Pregunta copiada: pégala en Gemini");
   const h = store.get("hist", []); h.unshift({ ts: new Date().toISOString(), q, a: [], web: b.dataset.web }); store.set("hist", h.slice(0, 200));
-  location.href = url;
+  setTimeout(() => { location.href = url; }, b.dataset.web === "gemini" ? 700 : 0);
 }));
+
+// ---------- Modo debate (como Nexus Debate del escritorio) ----------
+const SYS_OPEN = "Participas en un debate técnico entre asistentes de IA (ChatGPT, Claude y Gemini). Responde en español, claro y directo, en un máximo de 220 palabras. Da tu postura con argumentos concretos y ejemplos. Si algo es incierto, dilo.";
+const SYS_REPLY = "Sigues en el debate. Lee las respuestas de los otros participantes. En un máximo de 220 palabras: 1) señala en qué tienen razón, 2) corrige lo que esté mal o incompleto, 3) entrega tu respuesta mejorada. Responde en español y no repitas lo que ya está bien dicho.";
+const SYS_JUDGE = "Eres el moderador de un debate entre IA. Responde en español con estas secciones: CONSENSO (lo que todas comparten), DESACUERDOS (dónde difieren y quién tiene mejor fundamento), RESPUESTA FINAL (la mejor respuesta integrada, práctica y verificable) y ADVERTENCIAS (errores detectados). Sé imparcial: no favorezcas tu propia respuesta.";
+let mode = "ask";
+function setMode(m) {
+  mode = m;
+  $$("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("#ia-title").textContent = m === "ask" ? "Consola multi-IA" : "Nexus Debate";
+  $("#q").placeholder = m === "ask" ? "Escribe tu consulta…" : "Tema o pregunta para debatir…";
+  $("#answers").innerHTML = "";
+  renderProvs();
+}
+$$("#mode button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.m)));
+function debateCard(id, model, r) {
+  if (!r) return "";
+  if (r.error) return `<div class="card ans ${id}"><div class="ans-h"><b>${PROV[id].name}</b></div><p class="err">${esc(r.error)}</p></div>`;
+  return `<div class="card ans ${id}"><div class="ans-h"><b>${PROV[id].name}</b><span class="meta">${r.usage.input + r.usage.output} tok · ${usd(costOf(model, r.usage))}</span></div><div class="md">${md(r.text)}</div></div>`;
+}
+async function debate() {
+  const topic = $("#q").value.trim(), k = keys(), m = models();
+  const ids = Object.keys(PROV).filter(id => k[id]);
+  if (!topic) return toast("Escribe el tema del debate");
+  if (ids.length < 2) return toast("El debate necesita al menos 2 API keys (Ajustes)");
+  const nRounds = Number($("#deb-rounds").value), judge = $("#deb-judge").value;
+  const go = $("#deb-go"); go.disabled = true;
+  const rounds = []; let verdict = null; let total = 0;
+  const ask = async (id, prompt, sys, max) => { try { const r = await callAI(id, m[id], k[id], prompt, sys, max); total += costOf(m[id], r.usage) || 0; return r; } catch (e) { return { error: e.message }; } };
+  const paint = (status) => {
+    $("#answers").innerHTML = rounds.map(r => `<div class="round-t">${esc(r.title)}</div>${ids.map(id => debateCard(id, m[id], r.answers[id])).join("")}`).join("")
+      + (verdict ? `<div class="round-t">VEREDICTO · ${PROV[judge].name.toUpperCase()}</div><div class="card verdict">${verdict.error ? `<p class="err">${esc(verdict.error)}</p>` : `<div class="md">${md(verdict.text)}</div><button class="copy" id="copy-verdict">COPIAR VEREDICTO</button>`}</div>` : "")
+      + (status ? `<p class="small muted"><span class="spin"></span> ${esc(status)}</p>` : `<p class="small muted">Costo total del debate: <b class="ok">${usd(total)}</b> (≈ $${Math.round(total * usdclp()).toLocaleString("es-CL")} CLP)</p>`);
+    const cv = $("#copy-verdict"); if (cv) cv.addEventListener("click", () => copyText(verdict.text));
+  };
+  try {
+    go.innerHTML = '<span class="spin"></span> Debatiendo…';
+    paint("Ronda 1: apertura…");
+    const r1 = {}; await Promise.all(ids.map(async id => { r1[id] = await ask(id, topic, SYS_OPEN, 900); }));
+    rounds.push({ title: "RONDA 1 · APERTURA", answers: r1 }); paint("");
+    for (let n = 2; n <= nRounds; n++) {
+      const prev = rounds[rounds.length - 1].answers;
+      const alive = ids.filter(id => prev[id]?.text);
+      if (alive.length < 2) break;
+      paint(`Ronda ${n}: réplica…`);
+      const rn = {};
+      await Promise.all(alive.map(async id => {
+        const others = alive.filter(o => o !== id).map(o => `### ${PROV[o].name}\n${prev[o].text}`).join("\n\n");
+        rn[id] = await ask(id, `PREGUNTA DEL DEBATE:\n${topic}\n\nTU RESPUESTA ANTERIOR:\n${prev[id].text}\n\nRESPUESTAS DE LOS OTROS PARTICIPANTES:\n${others}`, SYS_REPLY, 900);
+      }));
+      rounds.push({ title: `RONDA ${n} · RÉPLICA`, answers: rn });
+    }
+    const last = rounds[rounds.length - 1].answers;
+    const finals = ids.filter(id => last[id]?.text);
+    if (!finals.length) throw new Error("Ninguna IA respondió.");
+    paint("Veredicto del moderador…");
+    verdict = await ask(judge, `PREGUNTA:\n${topic}\n\nPOSTURAS FINALES:\n${finals.map(id => `### ${PROV[id].name}\n${last[id].text}`).join("\n\n")}`, SYS_JUDGE, 1500);
+    paint("");
+    const h = store.get("hist", []);
+    const parts = rounds.flatMap(r => ids.filter(id => r.answers[id]?.text).map(id => ({ id, model: m[id], text: `**${r.title}**\n\n${r.answers[id].text}`, usage: r.answers[id].usage, cost: costOf(m[id], r.answers[id].usage) })));
+    if (verdict.text) parts.push({ id: judge, model: m[judge], text: `**VEREDICTO**\n\n${verdict.text}`, usage: verdict.usage, cost: costOf(m[judge], verdict.usage) });
+    h.unshift({ ts: new Date().toISOString(), q: "[Debate] " + topic, a: parts, debate: true }); store.set("hist", h.slice(0, 200));
+  } catch (e) { toast(e.message); paint(""); }
+  go.disabled = false; go.textContent = "Iniciar debate";
+}
+$("#deb-go").addEventListener("click", debate);
 
 // ---------- Historial local ----------
 function renderHist() {
