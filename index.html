@@ -28,8 +28,8 @@ header h1{margin:0;font:800 22px/1 var(--fd);letter-spacing:.5px}header h1 em{fo
 header .tag{margin-left:auto;font:500 10px var(--fm);color:var(--dim);border:1px solid var(--line);padding:4px 7px}
 main{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(9,15,22,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mute);font:500 10px var(--fm);letter-spacing:.5px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(9,15,22,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mute);font:500 9px var(--fm);letter-spacing:.3px}
 nav button svg{width:22px;height:22px}nav button.on{color:var(--lime)}
 h2{font:800 20px/1.1 var(--fd);letter-spacing:.4px;margin:4px 0 10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -65,6 +65,10 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .row.three>.btn{padding:0 8px;font-size:14px}
 .round-t{font:800 15px var(--fd);letter-spacing:.6px;color:var(--lime);margin:18px 0 8px}
 .verdict{border:1px solid var(--lime);box-shadow:0 0 24px rgba(212,255,0,.08)}
+.rep{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.rep:last-child{border:0}
+.rep .ico{width:42px;height:52px;flex:none;border-radius:6px;background:linear-gradient(160deg,#0f2433,#070b11);border:1px solid #2b4557;display:grid;place-items:center;font:600 10px var(--fm);color:var(--lime)}
+.rep .info{flex:1}.rep .info b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}.rep .info small{color:var(--mute);font:11px var(--fm)}
+.rep .acts{display:flex;gap:10px;margin-top:6px}.rep .acts button{font:500 11px var(--fm);color:var(--cyan);padding:4px 0}.rep .acts button.del{color:var(--red)}
 .ok{color:var(--lime)}.bad{color:var(--red)}
 #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #scan video{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--lime)}
@@ -135,6 +139,17 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
   </div>
 </section>
 
+<!-- INFORMES -->
+<section class="view" id="v-rep">
+  <h2>Mis informes</h2>
+  <p class="muted small">Los PDF que descargas del notebook quedan guardados aquí, dentro de la app. Se abren sin internet y sin el notebook. También puedes agregar informes que tengas en Archivos o recibas por WhatsApp o correo.</p>
+  <label class="btn alt block" for="rep-add" style="margin-bottom:12px">Agregar PDF desde Archivos</label>
+  <input type="file" id="rep-add" accept="application/pdf,.pdf" multiple hidden>
+  <input type="text" id="rep-q" placeholder="Buscar por cliente o nombre…">
+  <div class="card" id="rep-list" style="margin-top:12px"></div>
+  <p class="muted small" id="rep-usage" style="text-align:center"></p>
+</section>
+
 <!-- AJUSTES -->
 <section class="view" id="v-set">
   <h2>Ajustes</h2>
@@ -167,6 +182,7 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
   <button class="on" data-v="ia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>IA</button>
   <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>HISTORIAL</button>
   <button data-v="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>NOTEBOOK</button>
+  <button data-v="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>INFORMES</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>AJUSTES</button>
 </nav>
 
@@ -220,7 +236,7 @@ const costOf = (model, u) => { const p = priceFor(model); return p && u ? (u.inp
 const usd = v => v === null || v === undefined ? "sin precio" : v < 0.01 ? `US$ ${v.toFixed(4)}` : `US$ ${v.toFixed(2)}`;
 
 // ---------- Navegación ----------
-function show(v) { $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v)); if (v === "hist") renderHist(); if (v === "nb") nbInit(); if (v === "set") fillSettings(); window.scrollTo(0, 0); }
+function show(v) { $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v)); if (v === "hist") renderHist(); if (v === "nb") nbInit(); if (v === "set") fillSettings(); if (v === "rep") renderReps(); window.scrollTo(0, 0); }
 $$("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.v)));
 
 // ---------- Consola IA ----------
@@ -409,6 +425,63 @@ $("#save-set").addEventListener("click", () => {
 });
 $("#wipe").addEventListener("click", () => { if (!confirm("¿Borrar claves, historial y vinculación de este iPhone?")) return; ["keys", "models", "prices", "usdclp", "hist", "sel", "nb"].forEach(store.del); renderProvs(); fillSettings(); toast("Datos borrados"); });
 
+// ---------- Mis informes (PDF guardados en IndexedDB, solo en este iPhone) ----------
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((ok, ko) => {
+    const r = indexedDB.open("ainexus", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("reports", { keyPath: "id" });
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((ok, ko) => { const t = db.transaction("reports", mode); const st = t.objectStore("reports"); const out = fn(st); t.oncomplete = () => ok(out && out.result !== undefined ? out.result : out); t.onerror = () => ko(t.error); }); };
+  return {
+    put: rec => tx("readwrite", st => st.put(rec)),
+    del: id => tx("readwrite", st => st.delete(id)),
+    get: id => tx("readonly", st => st.get(id)),
+    all: () => tx("readonly", st => st.getAll())
+  };
+})();
+async function saveReport(blob, name, source) {
+  const client = (name.match(/^Informe_(.+?)_\d{4}-\d{2}-\d{2}/) || [])[1]?.replace(/_/g, " ") || "";
+  const rec = { id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, client, source, size: blob.size, at: new Date().toISOString(), blob };
+  try { await idb.put(rec); } catch { toast("No se pudo guardar el informe en el iPhone"); }
+  try { if (navigator.storage?.persist) navigator.storage.persist(); } catch {}
+  return rec;
+}
+const kb = n => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+async function renderReps() {
+  let list = [];
+  try { list = (await idb.all()).sort((a, b) => b.at.localeCompare(a.at)); } catch { $("#rep-list").innerHTML = `<p class="err">Este iPhone no permite guardar informes en la app.</p>`; return; }
+  const q = $("#rep-q").value.trim().toLowerCase();
+  const shown = list.filter(r => !q || `${r.name} ${r.client}`.toLowerCase().includes(q));
+  $("#rep-list").innerHTML = shown.length ? shown.map(r => `<div class="rep"><div class="ico">PDF</div><div class="info"><b>${esc(r.client || r.name.replace(/\.pdf$/i, "").replace(/_/g, " "))}</b><small>${new Date(r.at).toLocaleString("es-CL")} · ${kb(r.size)} · ${r.source === "notebook" ? "del notebook" : "agregado"}</small>
+    <div class="acts"><button data-open="${r.id}">ABRIR</button><button data-share="${r.id}">COMPARTIR</button><button class="del" data-rdel="${r.id}">BORRAR</button></div></div></div>`).join("")
+    : `<p class="muted">${q ? "Sin resultados." : "Aún no tienes informes. Descárgalos desde la pestaña Notebook o agrégalos desde Archivos."}</p>`;
+  const total = list.reduce((a, r) => a + r.size, 0);
+  $("#rep-usage").textContent = list.length ? `${list.length} informe(s) · ${kb(total)} en este iPhone` : "";
+  $$("[data-open]").forEach(b => b.addEventListener("click", () => openRep(b.dataset.open)));
+  $$("[data-share]").forEach(b => b.addEventListener("click", () => shareRep(b.dataset.share)));
+  $$("[data-rdel]").forEach(b => b.addEventListener("click", async () => { if (!confirm("¿Borrar este informe de la app? (No se borra del notebook)")) return; await idb.del(b.dataset.rdel); renderReps(); }));
+}
+async function openRep(id) {
+  const r = await idb.get(id); if (!r) return;
+  const u = URL.createObjectURL(new Blob([r.blob], { type: "application/pdf" }));
+  const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 120000);
+}
+async function shareRep(id) {
+  const r = await idb.get(id); if (!r) return;
+  const file = new File([r.blob], r.name, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: r.name }); } catch {} }
+  else openRep(id);
+}
+$("#rep-q").addEventListener("input", renderReps);
+$("#rep-add").addEventListener("change", async e => {
+  const files = [...e.target.files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  for (const f of files) await saveReport(f, f.name, "archivo");
+  e.target.value = ""; toast(files.length ? `${files.length} informe(s) agregado(s)` : "Elige archivos PDF"); renderReps();
+});
+
 // ---------- Mi notebook ----------
 const nb = () => store.get("nb", null);
 async function api(path, opts = {}) {
@@ -468,6 +541,8 @@ $("#nb-pdf").addEventListener("click", async () => {
     const res = await api("/api/report.pdf", { timeout: 120000 });
     const name = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || "Informe_AI_NEXUS.pdf";
     const blob = await res.blob();
+    await saveReport(blob, name, "notebook");
+    toast("Guardado en Mis informes");
     const file = new File([blob], name, { type: "application/pdf" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: name });
     else { const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
