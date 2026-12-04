@@ -76,13 +76,14 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
 <!-- IA -->
 <section class="view on" id="v-ia">
   <h2>Consola multi-IA</h2>
-  <textarea id="q" placeholder="Escribe tu consulta… Las IA elegidas reciben la misma pregunta."></textarea>
+  <textarea id="q" enterkeyhint="done" placeholder="Escribe tu consulta…"></textarea>
   <div class="chips" id="provs"></div>
-  <div class="row"><button class="btn" id="send">Consultar</button></div>
-  <details class="card" style="margin-top:12px"><summary>SIN API (gratis con tu plan)</summary>
-    <p class="muted small">Copia la pregunta y abre la app o la web de tu plan. Pega si no aparece escrita.</p>
-    <div class="row"><button class="btn alt" data-web="chatgpt">Abrir en ChatGPT</button><button class="btn alt" data-web="claude">Abrir en Claude</button></div>
-  </details>
+  <div class="row" id="api-row"><button class="btn" id="send">Consultar</button></div>
+  <div class="card" id="noapi" style="margin-top:12px">
+    <b id="noapi-t">Preguntar con tu plan (sin costo)</b>
+    <p class="muted small">Abre ChatGPT o Claude con tu pregunta ya escrita. Si no aparece, mantén presionado el cuadro y toca Pegar.</p>
+    <div class="row"><button class="btn" data-web="chatgpt">ChatGPT ↗</button><button class="btn" data-web="claude">Claude ↗</button></div>
+  </div>
   <div id="answers"></div>
 </section>
 
@@ -213,6 +214,12 @@ $$("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.v
 let sel = store.get("sel", ["openai", "anthropic", "gemini"]);
 function renderProvs() {
   const k = keys();
+  // Sin API keys: los botones del plan pasan a ser la acción principal.
+  const hasKeys = Object.keys(PROV).some(id => k[id]);
+  $("#provs").style.display = hasKeys ? "flex" : "none";
+  $("#api-row").style.display = hasKeys ? "flex" : "none";
+  $("#noapi-t").textContent = hasKeys ? "O pregúntale a tu plan (sin costo)" : "Preguntar con tu plan (sin costo)";
+  $$("#noapi .btn").forEach(b => b.classList.toggle("alt", hasKeys));
   $("#provs").innerHTML = Object.entries(PROV).map(([id, p]) => `<button class="chip ${sel.includes(id) && k[id] ? "on" : ""}" data-id="${id}" ${k[id] ? "" : "disabled"}>${p.name}${k[id] ? "" : " · sin key"}</button>`).join("");
   $$("#provs .chip").forEach(c => c.addEventListener("click", () => { const id = c.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; store.set("sel", sel); renderProvs(); }));
 }
