@@ -76,6 +76,9 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .pv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px calc(env(safe-area-inset-bottom) + 20px)}
 .pv-body canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 2px 12px #0008}
 .pv-msg{color:var(--mute);text-align:center;font:12px var(--fm);padding:20px}
+.al{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.al:first-child{border-top:0}
+.al .t{color:var(--mute);font:11px var(--fm);white-space:nowrap;padding-top:2px}.al b{display:block;font-weight:600}.al small{color:var(--mute);font-size:12px;line-height:1.45}
+.al .tag{font:600 10px var(--fm);color:#ff9f1a;margin-left:6px}.al.critica b{color:#ff5470}.al.alta b{color:#ffb020}
 .ok{color:var(--lime)}.bad{color:var(--red)}
 #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #scan video{width:100%;max-width:420px;border-radius:14px;border:2px solid var(--lime)}
@@ -133,6 +136,12 @@ details summary{cursor:pointer;color:var(--dim);font:500 12px var(--fm);padding:
   </div>
   <div id="nb-paired" style="display:none">
     <div class="card"><div class="row" style="align-items:center"><span id="nb-state" class="pill">…</span><span class="muted small" id="nb-host" style="flex:1"></span><button class="copy" id="nb-refresh">ACTUALIZAR</button></div></div>
+    <div class="card" id="al-card"><b>Alertas en vivo</b>
+      <p class="muted small" id="al-info">Si AI NEXUS detecta un ataque en el laboratorio (archivo señuelo modificado, borrado masivo o intento de borrar respaldos), te llega una notificación aunque la app esté cerrada.</p>
+      <button class="btn block" id="al-on">Activar alertas en este iPhone</button>
+      <div class="row" style="margin-top:10px;align-items:center"><span class="muted small" id="al-state" style="flex:1"></span><button class="copy" id="al-test">PROBAR</button></div>
+      <div id="al-list"></div>
+    </div>
     <div class="card"><b>Máquinas virtuales</b><div id="nb-vms"></div></div>
     <div class="card">
       <b>ResguardoRed Lab</b><p class="muted small" id="nb-eng"></p>
@@ -544,7 +553,7 @@ function nbInit() {
   const c = nb();
   $("#nb-unpaired").style.display = c ? "none" : "block";
   $("#nb-paired").style.display = c ? "block" : "none";
-  if (c) { $("#nb-host").textContent = c.u.replace(/^https?:\/\//, ""); nbStatus(); nbHist(); }
+  if (c) { $("#nb-host").textContent = c.u.replace(/^https?:\/\//, ""); nbStatus(); nbHist(); alertsLoad(); }
 }
 async function nbStatus() {
   $("#nb-state").className = "pill"; $("#nb-state").textContent = "CONECTANDO…";
@@ -605,7 +614,48 @@ async function nbHist() {
   } catch { $("#nb-hist").innerHTML = ""; }
 }
 $("#nb-hq").addEventListener("input", () => { clearTimeout(hT); hT = setTimeout(nbHist, 400); });
-$("#nb-refresh").addEventListener("click", nbStatus);
+$("#nb-refresh").addEventListener("click", () => { nbStatus(); alertsLoad(); });
+
+// ---------- Alertas en vivo (Web Push) ----------
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function alertsLoad() {
+  if (!nb()) return;
+  const on = pushOk() && Notification.permission === "granted" && store.get("push", null);
+  $("#al-on").textContent = on ? "Volver a activar alertas" : "Activar alertas en este iPhone";
+  $("#al-on").className = on ? "btn alt block" : "btn block";
+  if (!pushOk()) $("#al-state").textContent = "Para recibir alertas, abre AI NEXUS desde el ícono de la pantalla de inicio (iOS 16.4 o superior).";
+  try {
+    const d = await (await api("/api/alerts")).json();
+    const src = Object.values(d.sources || {}).map(x => `${x.label.split(" ")[0]}: ${x.state}`).join(" · ");
+    if (pushOk()) $("#al-state").textContent = `${on ? "✓ Este iPhone recibe alertas." : "Alertas push desactivadas en este iPhone."} ${d.enabled ? `Vigilancia: ${src}` : "La vigilancia en vivo está apagada en el notebook."}`;
+    $("#al-list").innerHTML = (d.recent || []).slice(0, 6).map(a => `<div class="al ${esc(a.severity)}"><span class="t">${new Date(a.ts).toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}</span><div><b>${esc(a.title)}${a.simulated ? `<span class="tag">${a.severity === "prueba" ? "PRUEBA" : "SIMULACRO"}</span>` : ""}</b><small>${esc(a.detail)}</small></div></div>`).join("") || `<p class="muted small" style="margin-top:8px">Sin alertas registradas.</p>`;
+  } catch (e) { if (pushOk()) $("#al-state").textContent = nbFail(e); }
+}
+$("#al-on").addEventListener("click", async () => {
+  if (!pushOk()) { toast("Abre la app desde el ícono de la pantalla de inicio"); return; }
+  const perm = await Notification.requestPermission();   // iOS exige pedirlo justo al tocar el botón
+  if (perm !== "granted") { toast("Permiso denegado: actívalo en Ajustes > Notificaciones > AI NEXUS"); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const { publicKey } = await (await api("/api/push/key")).json();
+    const key = b64u(publicKey);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const cur = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+      if (!cur || cur.length !== key.length || cur.some((v, i) => v !== key[i])) { await sub.unsubscribe(); sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await api("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub) });
+    store.set("push", sub.endpoint);
+    toast("Alertas activadas en este iPhone");
+  } catch (e) { toast(nbFail(e)); }
+  alertsLoad();
+});
+$("#al-test").addEventListener("click", async () => {
+  try { await api("/api/push/test", { method: "POST" }); toast("Alerta de prueba enviada"); setTimeout(alertsLoad, 1500); }
+  catch (e) { toast(nbFail(e)); }
+});
 $("#nb-unpair").addEventListener("click", () => { if (confirm("¿Desvincular este iPhone del notebook?")) { store.del("nb"); clearInterval(poll); $("#tag").textContent = "MOBILE"; nbInit(); } });
 function savePair(u, t) {
   u = String(u || "").trim(); t = String(t || "").trim();
@@ -643,6 +693,9 @@ $("#pair").addEventListener("click", async () => {
 
 renderProvs();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Al tocar una notificación de alerta se abre directo la pestaña Notebook.
+if (location.hash === "#notebook") show("nb");
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "open-notebook") show("nb"); });
 }
 </script>
 </body>

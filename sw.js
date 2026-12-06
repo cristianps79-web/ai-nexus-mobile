@@ -1,6 +1,6 @@
 // AI NEXUS Mobile: guarda la app para que abra rápido y sin señal.
 // Solo se guardan los archivos de la app; las consultas a las IA y al notebook nunca se guardan.
-const CACHE = "ainexus-mobile-v6";
+const CACHE = "ainexus-mobile-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
 
 self.addEventListener("install", e => {
@@ -19,4 +19,21 @@ self.addEventListener("fetch", e => {
     caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
     return res;
   }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+});
+
+// Alertas en vivo: el notebook las envía por Web Push (servidores de Apple) y llegan aunque la app esté cerrada.
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: "AI NEXUS", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "AI NEXUS // ALERTA", {
+    body: d.body || "Revisa la pestaña Notebook.", tag: d.tag || "nexus-alerta", renotify: true,
+    icon: "icon-192.png", badge: "icon-192.png", data: { url: "./#notebook" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ("focus" in c) { c.postMessage({ type: "open-notebook" }); return c.focus(); } }
+    return self.clients.openWindow("./#notebook");
+  }));
 });
