@@ -13,8 +13,8 @@
 <link rel="icon" href="icon-192.png">
 <title>Lykaon</title>
 <style>
-@font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
-:root{--fd:"Chakra Petch",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;--fb:system-ui,-apple-system,sans-serif;--bg:#000814;--panel:#001D3D;--line:#003566;--ink:#ffffff;--dim:rgba(255,255,255,.76);--mute:rgba(255,255,255,.62);--cyan:#FFC300;--lime:#FFC300;--pink:#FFC300;--red:#ff7a86;--amber:#FFC300;color-scheme:dark}
+@font-face{font-family:Filo;font-weight:400 900;font-display:swap;src:url(fonts/lykaon-filo.woff2) format("woff2")}@font-face{font-family:Tektur;font-weight:400;font-display:swap;src:url(fonts/tektur-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Tektur;font-weight:500;font-display:swap;src:url(fonts/tektur-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Tektur;font-weight:700;font-display:swap;src:url(fonts/tektur-latin-700-normal.woff2) format("woff2")}
+:root{--fd:Filo,system-ui,sans-serif;--fm:Tektur,system-ui,sans-serif;--fb:Tektur,system-ui,-apple-system,sans-serif;--fc:ui-monospace,Menlo,monospace;--bg:#000814;--panel:#001D3D;--line:#003566;--ink:#ffffff;--dim:rgba(255,255,255,.76);--mute:rgba(255,255,255,.62);--cyan:#FFC300;--lime:#FFC300;--pink:#FFC300;--red:#ff7a86;--amber:#FFC300;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb)}
 body{padding:env(safe-area-inset-top) 0 0;overflow-x:hidden}
@@ -47,7 +47,7 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .ans{border-left:3px solid var(--cyan)}.ans.openai{border-left-color:#ffffff}.ans.anthropic{border-left-color:#FFC300}.ans.gemini{border-left-color:#003566}
 .ans-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ans-h b{font:700 17px var(--fd)}.ans-h .meta{margin-left:auto;font:500 11px var(--fm);color:var(--lime);text-align:right}
 .md{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.md h3,.md h4{font:700 17px var(--fd);margin:12px 0 4px;color:var(--cyan)}.md p{margin:0 0 9px}.md ul,.md ol{margin:0 0 9px;padding-left:20px}
-.md code{font:13px var(--fm);background:#000814;padding:1px 5px;border-radius:4px}.md pre{background:#000814;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font:12px/1.5 var(--fm)}
+.md code{font:13px var(--fc);background:#000814;padding:1px 5px;border-radius:4px}.md pre{background:#000814;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font:12px/1.5 var(--fc)}
 .md table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--line);padding:5px 7px}
 .err{color:var(--red);font-size:14px}
 .copy{font:500 11px var(--fm);color:var(--cyan);padding:6px 0}
@@ -58,7 +58,7 @@ label.f{display:block;font:500 11px var(--fm);color:var(--dim);letter-spacing:.6
 .dot{width:10px;height:10px;border-radius:50%;background:#003566;flex:none}.dot.on{background:var(--lime);box-shadow:0 0 10px var(--lime)}
 .vm .btn{min-height:38px;margin-left:auto;padding:0 12px;font-size:13px}
 .lab-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lab-r:last-child{border:0}.lab-r em{margin-left:auto;font:600 11px var(--fm);font-style:normal;color:var(--lime);white-space:nowrap}.lab-r.f em{color:var(--red)}.lab-r small{display:block;color:var(--dim);font-size:12px}
-.log{font:11px/1.6 var(--fm);color:#ffffff;background:#000814;border-radius:8px;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap}
+.log{font:11px/1.6 var(--fc);color:#ffffff;background:#000814;border-radius:8px;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap}
 .pill{display:inline-block;font:500 11px var(--fm);padding:3px 7px;border-radius:999px;border:1px solid currentColor}
 .seg{display:flex;background:#000814;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}.seg button{flex:1;min-height:38px;border-radius:9px;color:var(--dim);font-weight:600;font-size:14px}.seg button.on{background:var(--cyan);color:#000814}
 .row.three>.btn{padding:0 8px;font-size:14px}
@@ -94,16 +94,38 @@ h2{font-size:24px;color:#FFC300}.grito{font-size:34px;line-height:1;margin:8px 0
 .al .t{flex:none}.al .tag{white-space:nowrap}
 .al.critica{border-left:3px solid #ff2b3d;padding-left:10px}.al.alta{border-left:3px solid #FFC300;padding-left:10px}
 .barrido{height:4px;background:#003566;overflow:hidden;margin:0 0 10px}.barrido:after{content:"";display:block;height:100%;width:45%;background:linear-gradient(90deg,transparent,#FFC300,#fff);animation:barrido 1.15s cubic-bezier(.5,0,.4,1) infinite}
-.estado{display:flex;align-items:center;gap:14px;margin-bottom:12px}.estado svg,.estado img{width:84px;height:97px;flex:none}.estado b{display:block;font:700 30px/1 var(--fd);color:#fff}.estado b em{font-style:normal;color:#FFC300}.estado small{display:block;margin-top:6px;font-size:14px;color:var(--dim)}
-.estado.sueno img{filter:grayscale(1) brightness(.45)}.estado.ataque b em{color:#ff2b3d}
+.estado{display:flex;align-items:center;gap:14px;margin-bottom:12px}.estado #lobo{width:150px;flex:none;margin:-6px 0 -6px -8px}.estado svg{display:block;width:100%;filter:drop-shadow(0 0 7px #ffc30055)}.estado b{display:block;font:700 30px/1 var(--fd);color:#fff}.estado b em{font-style:normal;color:#FFC300}.estado small{display:block;margin-top:6px;font-size:14px;color:var(--dim)}
+.estado svg path,.estado svg circle{transition:fill .6s,stroke .6s}.estado.ataque b em{color:#ff2b3d}
 @keyframes prender{0%,7%{opacity:.05}8%,10%{opacity:.9}11%,24%{opacity:.06}25%,27%{opacity:1}28%,33%{opacity:.1}34%,36%{opacity:.85}37%,52%{opacity:.08}53%{opacity:1}56%{opacity:.35}60%,100%{opacity:1}}
 @keyframes foco{0%,61%{opacity:1}61.6%{opacity:.25}62.2%{opacity:.95}62.8%{opacity:.15}64%{opacity:.1}69%{opacity:.08}69.5%{opacity:.8}70%{opacity:.2}71%,100%{opacity:1}}
 @keyframes falla{0%,32%{opacity:1}33%{opacity:.2}34%{opacity:.9}35.5%{opacity:.12}37%,71%{opacity:1}72%{opacity:.3}73%,86%{opacity:1}87%{opacity:.1}90%{opacity:.75}91%{opacity:.15}92.5%,100%{opacity:1}}
 @keyframes barrido{from{transform:translateX(-100%)}to{transform:translateX(230%)}}
+/* Diseño 2.1: paleta en bloques, letra Filo en títulos, Tektur en textos y neón que falla. Efectos cortos, nada infinito: cuida la batería. */
+:root{--piso:#00132b;--panel:#00284f}
+html,body{background:var(--piso)}#v-nb>h2{display:none}#v-nb:has(#nb-paired[style*="none"])>h2{display:block}header{background:#000814;border-bottom:4px solid #FFC300;padding:12px 14px 10px;box-shadow:0 0 18px #ffc30055;position:relative;z-index:2}header img{width:38px;height:44px}
+header h1{flex:none;line-height:0}.nombre{height:27px;width:auto;display:block;filter:drop-shadow(0 0 7px #ffc30066);animation:prender 2.2s linear 1}.nombre .falla{animation:none;fill:#FFC300}
+header .tag{background:#003566;border:0;color:#fff;font-weight:700;padding:5px 8px}
+h2{font:400 23px/1.3 var(--fd);letter-spacing:0;color:#FFC300;margin:6px 0 12px}h2,.grito,.estado b{text-shadow:-1px 1px #000814,-2px 2px #000814,0 0 14px #ffc30055}.grito{font-size:29px;line-height:1.32;margin:4px 0 14px}.grito em{color:#fff}
+.card{background:var(--panel);border:0;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:15px 15px 17px}
+.card>b,#noapi-t{font:700 17px/1.3 var(--fb);letter-spacing:.2px;display:block}.card p b{color:#fff}
+.btn,textarea,input,select,.kpi div,.chip,.seg,.seg button{border-radius:0!important}.btn{font-weight:700;letter-spacing:.3px}.btn:not(.alt):not(.warn){clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.btn.alt{background:#000814;border:0;color:#FFC300}.btn.warn{background:#000814;border:0;border-left:5px solid #ff2b3d;color:#ff8a94}
+textarea,input[type=text],input[type=password],input[type=url],input[type=number],select{background:#000814;border:0;border-bottom:3px solid #003566}textarea:focus,input:focus,select:focus{border-bottom-color:#FFC300}
+.chip{background:var(--panel);border:0;color:#fff;font-weight:500}.chip.on{background:#FFC300;font-weight:700}.seg{background:#000814;border:0;padding:0}.seg button{color:#fff;min-height:44px}.seg button.on{background:#FFC300;font-weight:700}
+.kpi div{background:#000814;border:0;border-bottom:3px solid #FFC300}.kpi b{font:700 20px/1.3 var(--fb)}
+nav{background:#000814;border-top:0;padding:0 0 env(safe-area-inset-bottom);backdrop-filter:none}nav button{padding:9px 0 8px;color:#fff;font-size:10.5px}nav button.on{background:#FFC300;color:#000814;font-weight:700;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.muted{color:rgba(255,255,255,.85);line-height:1.6}label.f{color:#FFC300}.md{line-height:1.75;letter-spacing:.01em}.md h3,.md h4{font:700 17px var(--fb)}.ans-h b,.round-t{font-family:var(--fb)}
+.estado{display:block;background:#000814;margin:-14px -14px 16px;padding:16px 16px 18px;border-bottom:4px solid #FFC300;position:relative;overflow:hidden}.estado #lobo{display:block;width:min(74vw,300px);margin:0 auto 8px}.estado svg{filter:drop-shadow(0 0 9px #ffc30055)}
+.estado>div{text-align:left}.estado b{font:400 32px/1.3 var(--fd);color:#fff}.estado small{font-size:15px;line-height:1.6;color:#fff}.estado.ataque{border-bottom-color:#ff2b3d}.estado.ataque svg{filter:drop-shadow(0 0 10px #ff2b3d88)}
+.vm,.al,.lab-r,.rep,.hist-i{border-color:#003f7a}.dot{background:#000814}.dot.on{background:#FFC300}
+.pill{border-radius:0;border:0;background:#000814;padding:5px 9px;font-weight:700}.pill.ok{background:#FFC300;color:#000814}
+.toast{background:#FFC300;color:#000814;border:0;border-radius:0;font-weight:700}.pv-bar{border-bottom:4px solid #FFC300}
+.tubo-caja{position:relative}.chispas{position:absolute;left:50%;bottom:.1em;width:3px;height:3px;background:#fff;opacity:0;box-shadow:-9px 3px #ffc300,8px -2px #ffc300,-4px -8px #fff,13px 7px #ffc300,-14px 10px #ffc300;pointer-events:none}
+.pulso{stroke-dasharray:.16 1.2;stroke-dashoffset:.18}.llega{opacity:0}
 </style>
 </head>
 <body>
-<header><img src="lobo.svg" alt=""><h1><svg class="nombre" viewBox="-6 -6 605 112" role="img" aria-label="LYKAON"><path d="M0.0,0.0 L21.0,0.0 L21.0,79.0 L72.0,79.0 L62.0,100.0 L10.0,100.0 L0.0,90.0 Z"/><path d="M75.0,0.0 L100.0,0.0 L123.0,38.0 L146.0,0.0 L171.0,0.0 L133.5,62.0 L133.5,100.0 L112.5,100.0 L112.5,62.0 Z"/><path d="M184.0,0.0 L184.0,100.0 L205.0,100.0 L205.0,0.0 Z M246.0,100.0 L273.0,100.0 L238.0,50.0 L273.0,0.0 L246.0,0.0 L212.0,50.0 Z"/><path d="M280.0,100.0 L318.0,0.0 L342.0,0.0 L380.0,100.0 L356.0,100.0 L330.0,29.0 L304.0,100.0 Z"/><path class=falla d="M412.0,70.0 L412.0,24.0 L415.0,21.0 L432.8,21.0 L441.7,0.0 L405.0,0.0 L391.0,14.0 L391.0,100.0 L399.2,100.0 Z M487.0,0.0 L481.9,0.0 L466.0,37.5 L466.0,76.0 L463.0,79.0 L448.3,79.0 L439.4,100.0 L473.0,100.0 L487.0,86.0 Z M464.9,0.0 L456.0,21.0 L466.0,21.0 L466.0,27.6 L477.7,0.0 Z M431.3,79.0 L422.4,100.0 L435.2,100.0 L444.1,79.0 Z M437.0,21.0 L450.8,21.0 L459.7,0.0 L445.9,0.0 Z M403.4,100.0 L417.2,100.0 L426.1,79.0 L412.3,79.0 Z"/><path d="M502.0,100.0 L502.0,0.0 L526.0,0.0 L572.0,62.0 L572.0,0.0 L593.0,0.0 L593.0,100.0 L570.0,100.0 L523.0,37.0 L523.0,100.0 Z"/></svg></h1><span class="tag" id="tag">MOBILE</span></header>
+<header><img src="lobo.svg" alt=""><h1 id="nombre"></h1><span class="tag" id="tag">MOBILE</span></header>
 
 <main>
 <!-- IA -->
@@ -150,7 +172,7 @@ h2{font-size:24px;color:#FFC300}.grito{font-size:34px;line-height:1;margin:8px 0
     </details>
   </div>
   <div id="nb-paired" style="display:none">
-    <div class="estado sueno" id="estado"><img src="lobo.svg" alt=""><div><b><em>SCANNING</em><br>SYSTEM</b><small>Un momento, estoy mirando tu notebook.</small></div></div>
+    <div class="estado sueno" id="estado"><span id="lobo"></span><div><b><em>SCANNING</em><br>SYSTEM</b><small>Un momento, estoy mirando tu notebook.</small></div></div>
     <div class="card"><div class="row" style="align-items:center"><span id="nb-state" class="pill">…</span><span class="muted small" id="nb-host" style="flex:1"></span><button class="copy" id="nb-refresh">ACTUALIZAR</button></div></div>
     <div class="card" id="al-card"><b>Alertas en vivo</b>
       <p class="muted small" id="al-info">Si Lykaon detecta un ataque en el laboratorio (archivo señuelo modificado, borrado masivo o intento de borrar respaldos), te llega una notificación aunque la app esté cerrada.</p>
@@ -206,7 +228,7 @@ h2{font-size:24px;color:#FFC300}.grito{font-size:34px;line-height:1;margin:8px 0
   </div>
   <div class="row"><button class="btn block" id="save-set">Guardar ajustes</button></div>
   <div class="card" style="margin-top:12px"><b>Borrar datos</b><p class="muted small">Elimina claves, historial y vinculación de este iPhone.</p><button class="btn warn block" id="wipe">Borrar todo</button></div>
-  <p class="muted small" style="text-align:center">LYKAON 2.0 · Resiliencia digital de grado industrial<br>Cristian Pereira Salas</p>
+  <p class="muted small" style="text-align:center">LYKAON 2.1 · Resiliencia digital de grado industrial<br>Cristian Pereira Salas</p>
 </section>
 </main>
 
@@ -225,9 +247,20 @@ h2{font-size:24px;color:#FFC300}.grito{font-size:34px;line-height:1;margin:8px 0
   <div class="pv-body" id="pv-body"></div>
 </div>
 
+<script src="lobo.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// Neón que falla: una letra de cada palabra tiene el tubo malo. Efectos cortos al azar y pausa si la app no está a la vista.
+const neon = (t, i = Math.floor(t.length / 2)) => t.length < 2 ? t : `${t.slice(0, i)}<span class="tubo-caja"><span class="malo">${t[i]}</span><i class="chispas"></i></span>${t.slice(i + 1)}`;
+$$("main h2").forEach(h => { [...h.childNodes].forEach(n => { const x = n.nodeType === 3 ? n : n.nodeName === "EM" ? n.firstChild : null; if (!x || x.textContent.trim().length < 3) return; const t = x.textContent.trim(), i = Math.floor(t.length / 2) + (t[Math.floor(t.length / 2)] === " " ? 1 : 0), s = document.createElement("span"); s.innerHTML = neon(t, i); if (x.textContent.endsWith(" ")) s.append(" "); x.replaceWith(s); }); });
+const calma = matchMedia("(prefers-reduced-motion:reduce)").matches, azar = (a, b) => a + Math.random() * (b - a), saca = l => l[Math.floor(Math.random() * l.length)], corte = (e, v, ms) => e && e.animate(v.map(o => ({ opacity: o, easing: "steps(1,end)" })), { duration: ms });
+const luces = [
+  () => { const e = saca($$(".view.on .malo")); if (!e) return; corte(e, [1, .14, .14, .95, .1, .1, .8, .1, .1, .1, .7, .12, 1], azar(1300, 2300)); for (const delay of [60, azar(500, 900)]) e.nextElementSibling.animate([{ opacity: 1, transform: "translateY(0) scale(.6)" }, { opacity: 0, transform: `translateY(${azar(20, 32)}px) scale(1.9)` }], { duration: 420, delay }); },
+  () => $$(".nombre .falla").forEach(e => corte(e, [1, .3, .9, .12, .12, 1], 1000)),
+  () => { const l = $$(".view.on .viva"); if (l.length) for (let i = 0; i < 4; i++) { const g = saca(l), delay = i * azar(80, 200); g.children[0].animate([{ strokeDashoffset: .18 }, { strokeDashoffset: -1.05 }], { duration: 850, delay }); g.children[1]?.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 650, delay: delay + 720 }); } }
+];
+if (!calma) (function paso() { if (!document.hidden) try { saca([luces[0], luces[0], luces[1], luces[2], luces[2]])(); } catch { /* sin efecto */ } setTimeout(paso, document.hidden ? 3000 : azar(1100, 2400)); })();
 const store = {
   get(k, d) { try { const v = localStorage.getItem("nx." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("nx." + k, JSON.stringify(v)); } catch { toast("No se pudo guardar en este iPhone"); } },
@@ -579,11 +612,20 @@ async function nbStatus() {
     $("#nb-vms").innerHTML = s.nodes.map(n => `<div class="vm"><span class="dot ${n.running ? "on" : ""}"></span><div><b>${esc(n.label)}</b><small>${n.running ? "Encendida" : "Apagada"}${n.detail ? " · " + esc(n.detail) : ""}</small></div><button class="btn ${n.running ? "warn" : "alt"}" data-vm="${n.id}" data-act="${n.running ? "stop" : "start"}">${n.running ? "Apagar" : "Encender"}</button></div>`).join("");
     $$("[data-vm]").forEach(b => b.addEventListener("click", () => vmAct(b.dataset.vm, b.dataset.act, b)));
     $("#nb-eng").textContent = s.engagement ? `Alcance activo: ${s.engagement.client}${s.engagement.lab ? ` · último lab ${new Date(s.engagement.lab.at).toLocaleString("es-CL")} (${s.engagement.lab.rows.filter(r => r.pass).length}/${s.engagement.lab.rows.length} cumplen)` : ""}` : "Sin alcance activo en Lykaon.";
+    zonas = Object.fromEntries(s.nodes.map(n => [n.id, n.running ? "on" : "off"])); if (ultimo) pintaLobo(ultimo);
     renderJob(s.job);
     if (s.job && s.job.state === "running") startPoll();
   } catch (e) { $("#nb-state").className = "pill bad"; $("#nb-state").textContent = "SIN CONEXIÓN"; $("#tag").textContent = "MOBILE"; const red = e.name === "TimeoutError" || e instanceof TypeError; if (/Token/.test(e.message)) estado("sueno", "LINK", "EXPIRED", "Llegué a tu notebook, pero la llave no calza. Toca Desvincular, abajo, y escanea el QR de nuevo."); else if (red) estado("sueno", "NO", "SIGNAL", "No llego a tu notebook. Abre la app Tailscale en este iPhone, apaga y prende el interruptor, y toca Actualizar."); else estado("sueno", "ON", "HOLD", "El notebook respondió, pero con un aviso. Míralo más abajo."); $("#nb-vms").innerHTML = `<p class="err">${esc(nbFail(e))}</p>`; }
 }
-function estado(c, a, b, t) { const e = $("#estado"); e.className = "estado " + c; e.querySelector("div").innerHTML = `<b><em>${a}</em><br>${b}</b><small>${t}</small>`; }
+let zonas = {}; // qué máquinas están encendidas, para iluminar el escudo por partes
+let ultimo = null; // último estado mostrado
+$("#nombre").innerHTML = nombreTexto();
+function pintaLobo(c) {
+  ultimo = c; const o = c === "ataque" ? { estado: "llena" } : { zonas: c === "nada" ? {} : zonas }, on = z => o.estado || (z === "base" ? Object.values(o.zonas).includes("on") : o.zonas[z] === "on");
+  const luz = T.filter(([z]) => on(z)).map(([, d, v]) => `<g class="viva"><path class="pulso" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>${v ? `<circle class="llega" cx="${v[0]}" cy="${v[1]}" r="10" fill="#fff"/>` : ""}</g>`).join("");
+  $("#lobo").innerHTML = loboTexto(o).replace("</svg>", luz + "</svg>");
+}
+function estado(c, a, b, t) { pintaLobo(/^(NO|LINK|ON|SCANNING)$/.test(a) ? "nada" : c); const e = $("#estado"); e.className = "estado " + c; e.querySelector("div").innerHTML = `<b><em>${neon(a)}</em><br>${neon(b, 1)}</b><small>${t}</small>`; }
 // La misma frase que muestra Lykaon en el notebook.
 function pintaEstado(d) {
   const v = Object.values(d.sources || {}).filter(x => x.state === "vigilando").length, r = d.rpo || {}, viejo = r.last && r.last.ageS > (r.limitMin || 1560) * 60;

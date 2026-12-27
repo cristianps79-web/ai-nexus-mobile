@@ -1,7 +1,7 @@
 // Lykaon para iPhone: guarda la app para que abra rápido y sin señal.
 // Solo se guardan los archivos de la app; las consultas a las IA y al notebook nunca se guardan.
-const CACHE = "ainexus-mobile-v9";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./lobo.svg", "./fonts/chakra-petch-latin-600-normal.woff2", "./fonts/chakra-petch-latin-700-normal.woff2", "./fonts/ibm-plex-mono-latin-400-normal.woff2", "./fonts/ibm-plex-mono-latin-500-normal.woff2", "./fonts/ibm-plex-mono-latin-600-normal.woff2", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
+const CACHE = "ainexus-mobile-v11";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./lobo.svg", "./lobo.js", "./fonts/lykaon-filo.woff2", "./fonts/tektur-latin-400-normal.woff2", "./fonts/tektur-latin-500-normal.woff2", "./fonts/tektur-latin-700-normal.woff2", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

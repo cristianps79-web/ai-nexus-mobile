@@ -15,7 +15,7 @@ En Safari: Compartir → *Agregar a pantalla de inicio*.
 - El notebook escucha únicamente en `127.0.0.1` y se publica solo dentro de la red privada Tailscale del usuario, con token de 256 bits, bloqueo por intentos fallidos y operaciones predefinidas (sin comandos arbitrarios). Todo queda en la bitácora de auditoría.
 
 ## Créditos
-- Tipografías: Chakra Petch e IBM Plex Mono (OFL, ver `fonts/`).
+- Tipografías: Lykaon Filo (propia) y Tektur (OFL, ver `fonts/`).
 - Lector QR: [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0, ver `jsQR-LICENSE.txt`).
 
 © 2026 Cristian Pereira Salas
