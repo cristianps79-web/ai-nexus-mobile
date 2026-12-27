@@ -581,7 +581,7 @@ async function nbStatus() {
     $("#nb-eng").textContent = s.engagement ? `Alcance activo: ${s.engagement.client}${s.engagement.lab ? ` · último lab ${new Date(s.engagement.lab.at).toLocaleString("es-CL")} (${s.engagement.lab.rows.filter(r => r.pass).length}/${s.engagement.lab.rows.length} cumplen)` : ""}` : "Sin alcance activo en Lykaon.";
     renderJob(s.job);
     if (s.job && s.job.state === "running") startPoll();
-  } catch (e) { $("#nb-state").className = "pill bad"; $("#nb-state").textContent = "SIN CONEXIÓN"; $("#tag").textContent = "MOBILE"; estado("sueno", "NO", "SIGNAL", "No llego a tu notebook."); $("#nb-vms").innerHTML = `<p class="err">${esc(nbFail(e))}</p>`; }
+  } catch (e) { $("#nb-state").className = "pill bad"; $("#nb-state").textContent = "SIN CONEXIÓN"; $("#tag").textContent = "MOBILE"; const red = e.name === "TimeoutError" || e instanceof TypeError; if (/Token/.test(e.message)) estado("sueno", "LINK", "EXPIRED", "Llegué a tu notebook, pero la llave no calza. Toca Desvincular, abajo, y escanea el QR de nuevo."); else if (red) estado("sueno", "NO", "SIGNAL", "No llego a tu notebook. Abre la app Tailscale en este iPhone, apaga y prende el interruptor, y toca Actualizar."); else estado("sueno", "ON", "HOLD", "El notebook respondió, pero con un aviso. Míralo más abajo."); $("#nb-vms").innerHTML = `<p class="err">${esc(nbFail(e))}</p>`; }
 }
 function estado(c, a, b, t) { const e = $("#estado"); e.className = "estado " + c; e.querySelector("div").innerHTML = `<b><em>${a}</em><br>${b}</b><small>${t}</small>`; }
 // La misma frase que muestra Lykaon en el notebook.
