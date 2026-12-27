@@ -117,6 +117,7 @@ nav{background:#000814;border-top:0;padding:0 0 env(safe-area-inset-bottom);back
 .muted{color:rgba(255,255,255,.85);line-height:1.6}label.f{color:#FFC300}.md{line-height:1.75;letter-spacing:.01em}.md h3,.md h4{font:700 17px var(--fb)}.ans-h b,.round-t{font-family:var(--fb)}
 .estado{display:block;background:#000814;margin:-14px -14px 16px;padding:16px 16px 18px;border-bottom:4px solid #FFC300;position:relative;overflow:hidden}.estado #lobo{display:block;width:min(74vw,300px);margin:0 auto 8px}.estado svg{filter:drop-shadow(0 0 9px #ffc30055)}
 .estado>div{text-align:left}.estado b{font:400 32px/1.3 var(--fd);color:#fff}.estado small{font-size:15px;line-height:1.6;color:#fff}.estado.ataque{border-bottom-color:#ff2b3d}.estado.ataque svg{filter:drop-shadow(0 0 10px #ff2b3d88)}
+.franja{margin:16px -16px -18px;padding:14px 16px 13px;background:#ff2b3d;color:#000814;font:400 29px/1.28 var(--fd)}
 .vm,.al,.lab-r,.rep,.hist-i{border-color:#003f7a}.dot{background:#000814}.dot.on{background:#FFC300}
 .pill{border-radius:0;border:0;background:#000814;padding:5px 9px;font-weight:700}.pill.ok{background:#FFC300;color:#000814}
 .toast{background:#FFC300;color:#000814;border:0;border-radius:0;font-weight:700}.pv-bar{border-bottom:4px solid #FFC300}
@@ -625,7 +626,7 @@ function pintaLobo(c) {
   const luz = T.filter(([z]) => on(z)).map(([, d, v]) => `<g class="viva"><path class="pulso" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>${v ? `<circle class="llega" cx="${v[0]}" cy="${v[1]}" r="10" fill="#fff"/>` : ""}</g>`).join("");
   $("#lobo").innerHTML = loboTexto(o).replace("</svg>", luz + "</svg>");
 }
-function estado(c, a, b, t) { pintaLobo(/^(NO|LINK|ON|SCANNING)$/.test(a) ? "nada" : c); const e = $("#estado"); e.className = "estado " + c; e.querySelector("div").innerHTML = `<b><em>${neon(a)}</em><br>${neon(b, 1)}</b><small>${t}</small>`; }
+function estado(c, a, b, t) { pintaLobo(/^(NO|LINK|ON|SCANNING)$/.test(a) ? "nada" : c); const e = $("#estado"); e.className = "estado " + c; e.querySelector("div").innerHTML = `<b><em>${neon(a)}</em><br>${neon(b, 1)}</b><small>${t}</small>${c === "ataque" ? '<div class="franja">LOUDER THAN<br>THE ATTACK</div>' : ""}`; }
 // La misma frase que muestra Lykaon en el notebook.
 function pintaEstado(d) {
   const v = Object.values(d.sources || {}).filter(x => x.state === "vigilando").length, r = d.rpo || {}, viejo = r.last && r.last.ageS > (r.limitMin || 1560) * 60;
