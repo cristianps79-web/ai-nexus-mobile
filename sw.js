@@ -1,7 +1,7 @@
-// AI NEXUS Mobile: guarda la app para que abra rápido y sin señal.
+// Lykaon para iPhone: guarda la app para que abra rápido y sin señal.
 // Solo se guardan los archivos de la app; las consultas a las IA y al notebook nunca se guardan.
-const CACHE = "ainexus-mobile-v7";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
+const CACHE = "ainexus-mobile-v8";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./lobo.svg", "./fonts/chakra-petch-latin-600-normal.woff2", "./fonts/chakra-petch-latin-700-normal.woff2", "./fonts/ibm-plex-mono-latin-400-normal.woff2", "./fonts/ibm-plex-mono-latin-500-normal.woff2", "./fonts/ibm-plex-mono-latin-600-normal.woff2", "./jsQR.js", "./pdfjs/pdf.min.mjs", "./pdfjs/pdf.worker.min.mjs"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,8 +24,8 @@ self.addEventListener("fetch", e => {
 // Alertas en vivo: el notebook las envía por Web Push (servidores de Apple) y llegan aunque la app esté cerrada.
 self.addEventListener("push", e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: "AI NEXUS", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "AI NEXUS // ALERTA", {
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: "Lykaon", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Lykaon // ALERTA", {
     body: d.body || "Revisa la pestaña Notebook.", tag: d.tag || "nexus-alerta", renotify: true,
     icon: "icon-192.png", badge: "icon-192.png", data: { url: "./#notebook" }
   }));
